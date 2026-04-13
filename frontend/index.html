@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost & Found Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.15.0/ethers.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1>Lost & Found Portal</h1>
+            <div id="wallet-info">Connect Wallet</div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Secure Your Belongings with Blockchain</h2>
+            <p>Report lost or found items transparently. Matches verified by admin, rewards automated.</p>
+            <button id="connectwal" onclick="connectWallet()">Connect MetaMask</button>
+        </div>
+    </section>
+
+    <section class="features">
+        <h2>Why Blockchain?</h2>
+        <div class="feature-grid">
+            <div class="feature">Immutable Records</div>
+            <div class="feature">Transparent History</div>
+            <div class="feature">Trustless Rewards</div>
+            <div class="feature">Admin-Verified Matches</div>
+            <div class="feature">Finder Incentives</div>
+        </div>
+    </section>
+
+    <section class="forms">
+        <div class="form-container">
+            <h3>Report Lost Item</h3>
+            <form id="lostForm">
+                <input type="text" id="lostDesc" placeholder="Description" required>
+                <input type="text" id="lostLoc" placeholder="Location" required>
+                <input type="email" id="lostEmail" placeholder="Your Email (for notifications)" required>
+                <input type="file" id="lostPhoto" accept="image/*">
+                <img id="lostQR" style="display:none; width:100px;" alt="QR Code">
+                <button type="submit">Report Lost</button>
+            </form>
+        </div>
+        <div class="form-container">
+            <h3>Report Found Item</h3>
+            <form id="foundForm">
+                <input type="text" id="foundDesc" placeholder="Description" required>
+                <input type="text" id="foundLoc" placeholder="Location" required>
+                <input type="email" id="foundEmail" placeholder="Your Email (for notifications)" required>
+                <input type="file" id="foundPhoto" accept="image/*">
+                <img id="foundQR" style="display:none; width:100px;" alt="QR Code">
+                <button type="submit">Report Found</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="adminSection" class="admin" style="display:none;">
+        <h3>Admin: Approve Match</h3>
+        <input type="number" id="lostId" placeholder="Lost Item ID">
+        <input type="number" id="foundId" placeholder="Found Item ID">
+        <button id = "approve-btn" onclick="approveMatch()">Approve</button>
+    </section>
+
+    <section class="items">
+        <h3>All Reports</h3>
+        <div id="itemsList"></div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

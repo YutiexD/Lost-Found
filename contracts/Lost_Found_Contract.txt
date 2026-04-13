@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract LostFoundPortal {
+    address public authority;
+
+    struct Item {
+        uint256 id;
+        address reporter;
+        string description;
+        string location;
+        uint256 timestamp;
+        string ipfsPhotoHash;
+        bool isLost;
+        bool matched;
+        uint256 matchedWith;
+        bool claimed;  
+    }
+
+    mapping(uint256 => Item) public items;
+    uint256 public nextId = 1;
+    uint256 public constant REWARD_FEE = 0.01 ether;  
+
+    event ItemReported(uint256 id, address reporter, bool isLost, string description);
+    event MatchApproved(uint256 lostId, uint256 foundId, address finder);
+    event RewardClaimed(address finder, uint256 amount);
+
+    modifier onlyAuthority() {
+        require(msg.sender == authority, "Only authority can perform this action");
+        _;
+    }
+
+    constructor() {
+        authority = msg.sender;
+    }
+
+    receive() external payable {}  
+
+    function reportItem(string memory _description, string memory _location, string memory _ipfsPhotoHash, bool _isLost) external {
+        items[nextId] = Item(nextId, msg.sender, _description, _location, block.timestamp, _ipfsPhotoHash, _isLost, false, 0, false);
+        emit ItemReported(nextId, msg.sender, _isLost, _description);
+        nextId++;
+    }
+
+    function approveMatch(uint256 _lostId, uint256 _foundId) external onlyAuthority {
+        require(_lostId < nextId && _foundId < nextId, "Invalid IDs");
+        require(items[_lostId].isLost && !items[_lostId].matched, "Invalid lost item");
+        require(!items[_foundId].isLost && !items[_foundId].matched, "Invalid found item");
+        
+        items[_lostId].matched = true;
+        items[_lostId].matchedWith = _foundId;
+        items[_foundId].matched = true;
+        items[_foundId].matchedWith = _lostId;
+        
+        emit MatchApproved(_lostId, _foundId, items[_foundId].reporter);
+    }
+
+    function claimReward(uint256 _lostId) external payable {
+        require(items[_lostId].matched, "Item not matched yet");
+        require(msg.sender == items[_lostId].reporter, "Only owner can claim/pay");
+       require(msg.value == REWARD_FEE, "Must send exactly 0.01 ETH");  
+        require(!items[_lostId].claimed, "Reward already claimed");
+        
+        uint256 foundId = items[_lostId].matchedWith;
+        address finder = items[foundId].reporter;
+        
+        items[_lostId].claimed = true;
+        
+        (bool success, ) = payable(finder).call{value: REWARD_FEE}("");
+        require(success, "Transfer failed");
+        
+        emit RewardClaimed(finder, REWARD_FEE);
+    }
+
+    function getItem(uint256 _id) external view returns (Item memory) {
+        require(_id < nextId, "Invalid ID");
+        return items[_id];
+    }
+
+    function getAllItems() external view returns (Item[] memory) {
+        Item[] memory allItems = new Item[](nextId - 1);
+        for (uint i = 1; i < nextId; i++) {
+            allItems[i - 1] = items[i];
+        }
+        return allItems;
+    }
+
+    function setAuthority(address _newAuthority) external onlyAuthority {
+        authority = _newAuthority;
+    }
+    
+    // Helper function to get the reward amount
+    function getRewardFee() external pure returns (uint256) {
+        return REWARD_FEE;
+    }
+}
